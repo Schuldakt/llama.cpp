@@ -106,6 +106,14 @@ void llama_model_t5::load_arch_tensors(llama_model_loader &) {
     }
 }
 
+// XrDoc clang-cl fix: forward-declare the explicit constructor specializations
+// before build_arch_graph instantiates them below. clang rejects explicit
+// specialization after (implicit) instantiation; MSVC/GCC accept it.
+template <>
+llama_model_t5::graph<true>::graph(const llama_model & model, const llm_graph_params & params);
+template <>
+llama_model_t5::graph<false>::graph(const llama_model & model, const llm_graph_params & params);
+
 std::unique_ptr<llm_graph_context> llama_model_t5::build_arch_graph(const llm_graph_params & params) const {
     switch (params.gtype) {
         case LLM_GRAPH_TYPE_ENCODER:
